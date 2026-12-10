@@ -122,7 +122,7 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 </div>
 </div>
 <div class="pad" id="pad">
-<div class="sps"><button data-sp="fireball" class="p2">장풍</button><button data-sp="upper" class="p2">어류겐</button><button data-sp="spin" class="p2">아따따뚜겐</button><button data-sp="dash" class="p2">번너클</button><button data-sp="pdunk" class="p2">파워덩크</button><button data-sp="ballkick" class="p2">축구공</button><button data-sp="super" class="p1">초필살</button></div>
+<div class="sps"><button data-sp="fireball" class="p2">장풍</button><button data-sp="upper" class="p2">어류겐</button><button data-sp="spin" class="p2">아따따뚜겐</button><button data-sp="dash" class="p2">번너클</button><button data-sp="pdunk" class="p2">파워덩크</button><button data-sp="ballkick" class="p2">축구공</button><button data-sp="super" class="p1">초필살</button><button data-sp="combo" class="p1">6연타</button></div>
 <div class="dpad"><button data-k="KeyW" class="u">▲</button><button data-k="KeyA" class="l">◀</button><button data-k="KeyS" class="d">▼</button><button data-k="KeyD" class="r">▶</button></div>
 <div class="acts"><div class="mainb"><button data-k="KeyF" class="p1">펀치</button><button data-k="KeyG" class="p1">킥</button></div></div>
 </div>
@@ -138,7 +138,7 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 <dt>번너클</dt><dd><kbd>↓</kbd> <kbd>↙</kbd> <kbd>←</kbd> + 펀치</dd>
 <dt>파워덩크</dt><dd><kbd>→</kbd> <kbd>↓</kbd> <kbd>↘</kbd> + 킥</dd>
 <dt>축구공</dt><dd><kbd>↓</kbd> <kbd>↘</kbd> <kbd>→</kbd> + 킥</dd>
-<dt>연속기</dt><dd>펀치 펀치 펀치 킥 킥 킥 (맞을 때마다 이어 누르기)</dd>
+<dt>연속기</dt><dd>펀치 펀치 펀치 킥 킥 킥, 또는 <kbd>H</kbd> 한 번</dd>
 <dt>초필살기</dt><dd><kbd>↓</kbd> <kbd>↘</kbd> <kbd>→</kbd> <kbd>↓</kbd> <kbd>↘</kbd> <kbd>→</kbd> + 펀치</dd></dl></div>
 <div class="k b"><h3>2P</h3><dl>
 <dt>이동</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd>
@@ -151,10 +151,10 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 <dt>번너클</dt><dd><kbd>↓</kbd> <kbd>↙</kbd> <kbd>←</kbd> + 펀치</dd>
 <dt>파워덩크</dt><dd><kbd>→</kbd> <kbd>↓</kbd> <kbd>↘</kbd> + 킥</dd>
 <dt>축구공</dt><dd><kbd>↓</kbd> <kbd>↘</kbd> <kbd>→</kbd> + 킥</dd>
-<dt>연속기</dt><dd>펀치 펀치 펀치 킥 킥 킥 (맞을 때마다 이어 누르기)</dd>
+<dt>연속기</dt><dd>펀치 펀치 펀치 킥 킥 킥, 또는 <kbd>'</kbd> 나 숫자패드 <kbd>3</kbd> 한 번</dd>
 <dt>초필살기</dt><dd><kbd>↓</kbd> <kbd>↘</kbd> <kbd>→</kbd> <kbd>↓</kbd> <kbd>↘</kbd> <kbd>→</kbd> + 펀치</dd></dl></div>
 </div>
-<p class="note">공중에서 펀치나 킥을 누르면 점프킥이 나갑니다. 가드는 땅에서 상대를 보고 있을 때만 막아줍니다. <kbd>Esc</kbd> 일시정지, 경기 끝나면 <kbd>Enter</kbd>로 다시 하기, <kbd>Esc</kbd>로 캐릭터 다시 고르기. 캐릭터 선택은 방향키와 Enter, 또는 클릭이나 터치로 합니다. 필살기 커맨드의 →는 상대가 있는 쪽, ←는 반대쪽입니다 (1P는 S, S+D, D 순서로 누르고 F). 장풍은 한 번에 하나만 날아가고, 어류겐은 솟구치는 동안 잠깐 무적이라 점프 공격을 받아치기 좋습니다. 아따따뚜겐은 떠서 돌며 앞으로 날아가 최대 3번 맞히고, 번너클은 주먹을 내밀고 돌진합니다. 파워덩크는 발로 차올리며 솟구친 뒤 내리찍어 2번 맞힙니다. 축구공은 공을 차서 대각선 위로 날려 점프한 상대를 노리기 좋고, 장풍과 마찬가지로 한 번에 하나만 날아갑니다. 초필살기는 체력이 30% 이하일 때 라운드당 한 번, 화면 끝까지 닿는 기를 쏩니다 ("초필살 가능!" 표시가 뜰 때). 연속기는 펀치가 맞으면 바로 다음 버튼을 눌러 이어가는 방식이고, 6번째 킥까지 이어지면 두 배 데미지로 날려 버립니다. 캐릭터별 승패는 이 브라우저에 쌓여 선택 화면에 보입니다.</p>
+<p class="note">공중에서 펀치나 킥을 누르면 점프킥이 나갑니다. 가드는 땅에서 상대를 보고 있을 때만 막아줍니다. <kbd>Esc</kbd> 일시정지, 경기 끝나면 <kbd>Enter</kbd>로 다시 하기, <kbd>Esc</kbd>로 캐릭터 다시 고르기. 캐릭터 선택은 방향키와 Enter, 또는 클릭이나 터치로 합니다. 필살기 커맨드의 →는 상대가 있는 쪽, ←는 반대쪽입니다 (1P는 S, S+D, D 순서로 누르고 F). 장풍은 한 번에 하나만 날아가고, 어류겐은 솟구치는 동안 잠깐 무적이라 점프 공격을 받아치기 좋습니다. 아따따뚜겐은 떠서 돌며 앞으로 날아가 최대 3번 맞히고, 번너클은 주먹을 내밀고 돌진합니다. 파워덩크는 발로 차올리며 솟구친 뒤 내리찍어 2번 맞힙니다. 축구공은 공을 차서 대각선 위로 날려 점프한 상대를 노리기 좋고, 장풍과 마찬가지로 한 번에 하나만 날아갑니다. 초필살기는 체력이 30% 이하일 때 라운드당 한 번, 화면 끝까지 닿는 기를 쏩니다 ("초필살 가능!" 표시가 뜰 때). 연속기는 펀치가 맞으면 바로 다음 버튼을 눌러 이어가는 방식이고, 6번째 킥까지 이어지면 두 배 데미지로 날려 버립니다. 6연타 버튼(1P는 H키)은 한 번만 눌러도 자동으로 이어지지만, 첫 펀치가 맞아야 이어집니다. 캐릭터별 승패는 이 브라우저에 쌓여 선택 화면에 보입니다.</p>
 <p class="note"><b>온라인 대전</b>: 한 명이 "방 만들기"로 방 코드를 받고, 다른 한 명이 같은 링크를 열어 그 코드로 참가합니다. 이 페이지 주소만 보내면 계정 없이 들어올 수 있습니다. 두 사람의 브라우저를 직접 잇는 방식이라, 회사나 학교 네트워크에서는 연결이 안 될 수도 있습니다. 온라인에서는 방향키나 WASD 어느 쪽으로도 조작할 수 있습니다. 휴대폰에서는 화면 아래 터치 버튼으로 1P를 조작합니다 (CPU 대전 추천, 가로 화면이 편해요).</p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -167,8 +167,8 @@ const block=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Slash','Per
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(block.includes(e.code))e.preventDefault();if(!keys[e.code])pressed[e.code]=true;keys[e.code]=true;onKey(e.code)});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-const MAP=[{l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],p:['KeyF'],k:['KeyG']},
-{l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],p:['Period','Numpad1'],k:['Slash','Numpad2']}];
+const MAP=[{l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],p:['KeyF'],k:['KeyG'],c:['KeyH']},
+{l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],p:['Period','Numpad1'],k:['Slash','Numpad2'],c:['Numpad3','Quote']}];
 const any=(a,o)=>a.some(c=>o[c]);
 // 커맨드 입력: 상대 기준 방향(d, df, f, b, n)이 바뀔 때마다 기록해 두고 펀치 때 검사
 const buf=[[],[]],touch={sp:null};let frame=0;
@@ -182,6 +182,7 @@ const qb=seq(b,[['d'],['db','b']],18)&&(tk==='b'||tk==='db');
 if(o.punch&&P[i].canSuper&&seq(b,[['d'],['df','f'],['d'],['df','f']],45)){o.sp='super';b.length=0}
 if(o.kick&&seq(b,[['f'],['d','df'],['df','f']],22)){o.sp='pdunk';b.length=0}else if(o.kick&&qb){o.sp='spin';b.length=0}else if(o.kick&&seq(b,[['d'],['df','f']],18)&&(tk==='f'||tk==='df')){o.sp='ballkick';b.length=0}
 if(o.sp==='super'){}else if(o.punch&&qb)o.sp='dash';else if(o.punch){if(seq(b,[['f'],['d','df'],['df','f']],22))o.sp='upper';else if(seq(b,[['d'],['df','f']],18)&&(tk==='f'||tk==='df'))o.sp='fireball';if(o.sp)b.length=0}
+if(any(m.c,pressed)){o.sp='combo';o.punch=1}
 if(tsp&&touch.sp){o.sp=touch.sp;touch.sp=null}
 return o}
 
@@ -234,6 +235,7 @@ if(!this.air)this.face=op.x>this.x?1:-1;
 if(this.air){if(inp.punch||inp.kick)this.start('air');this.phys();return}
 if((inp.sp==='fireball'||inp.sp==='ballkick')&&shots.some(s=>s.o===this))inp.sp=null;
 if(inp.sp==='super'){if(this.canSuper){this.su=true;superFx={f:this,t:MOVES.super.s+6}}else inp.sp=null}
+if(inp.sp==='combo'){this.start('punch');this.chain=['punch'];this.qa=CHAIN.slice(1);this.qt=90;this.phys();return}
 if(inp.sp){this.start(inp.sp);this.phys();return}
 if(inp.down){this.st='guard';this.vx=0;this.phys();return}
 const dir=(inp.right?1:0)-(inp.left?1:0);
@@ -390,7 +392,7 @@ NET.hostSeen=true;NET.other=h;const gp=h.presence.gp;
 if(gp&&gp!==NET.me){if(!NET.spect){NET.spect=true;netBox.classList.add('hide');sel.classList.add('hide');menuP.textContent=''}}
 else if(mode==='net'&&gp===NET.me)openOnlineSelect();
 applySnap(h.presence.s)}}
-const SPS=['fireball','upper','spin','dash','pdunk','ballkick','super'];
+const SPS=['combo','fireball','upper','spin','dash','pdunk','ballkick','super'];
 function guestInput(){const o={left:0,right:0,up:0,down:0,punch:0,kick:0,sp:null},g=NET.other&&NET.other.presence&&NET.other.presence.in;if(!g||typeof g!=='object')return o;
 o.left=!!g.l;o.right=!!g.r;o.down=!!g.d;
 for(const e of Array.isArray(g.ev)?g.ev:[]){if(!Array.isArray(e))continue;const [id,t]=e;if(typeof id!=='number'||id<=NET.lastEv)continue;NET.lastEv=id;
