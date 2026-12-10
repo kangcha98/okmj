@@ -2,7 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="옥상 맞장">
+<meta name="theme-color" content="#0e1424">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <title>옥상 맞장</title>
 <meta name="claude:search" content="A small browser 1v1 fighting game prototype on a dusk rooftop. Pick from five original shape-drawn fighters (a chicken man, a toad man, a kung fu teacher, a comedian and a square-faced man) across four rooftop stages on a select screen, then punch, kick, jump, guard and throw special moves, with HP bars, a round timer and best-of-three rounds. Play two players on one keyboard or against a simple CPU. Similar to a casual arcade versus fighting game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,9 +77,15 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 .wrap{padding:0;max-width:none}h1{display:none}
 .stage{width:min(100vw,calc(100dvh*16/9));margin:0 auto}
 .pad{position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 12px;pointer-events:none;align-items:flex-end;z-index:5}
-.pad>*{pointer-events:auto}.sps{position:fixed;right:12px;bottom:76px;width:auto;grid-template-columns:repeat(4,auto)}.pad button{opacity:.6}
+.pad{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}.pad>*{pointer-events:auto}.sps{position:fixed;right:12px;bottom:76px;width:auto;grid-template-columns:repeat(4,auto)}.pad button{opacity:.6}
 .dpad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,50px)}.mainb button{min-height:56px;min-width:66px}}
 .pad.off{visibility:hidden}
+#fs{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);z-index:6;min-height:36px;min-width:36px;padding:0;font:20px/1 system-ui;background:#0e1424b0;color:#fff;box-shadow:none;border-radius:8px;display:none}
+@media(pointer:coarse){#fs{display:block}}
+@media(display-mode:standalone),(display-mode:fullscreen){#fs{display:none!important}}
+#toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:7;max-width:90%;padding:8px 14px;border-radius:10px;background:#0b0f1ee8;color:#fff;font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.on{opacity:1}
+:fullscreen .wrap,:fullscreen{background:#000}
 .pad button.on{filter:brightness(1.35);transform:translateY(2px)}
 @media(max-width:600px){.keys{grid-template-columns:minmax(0,1fr)}button{font-size:17px;padding:8px 18px}}
 </style>
@@ -81,6 +95,8 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 <h1><span class="a">옥상</span> <span class="b">맞장</span></h1>
 <p class="sub">1대1 대전 프로토타입. 캐릭터 5명, 옥상 스테이지 4곳, 3판 2선승, 라운드당 60초.</p>
 <div class="stage">
+<button id="fs" aria-label="전체화면">⛶</button>
+<div id="toast" role="status"></div>
 <canvas id="c" width="960" height="540" tabindex="0"></canvas>
 <div class="menu" id="menu">
 <h2>옥상 맞장</h2>
@@ -258,6 +274,15 @@ const sparks=[];
 const menu=document.getElementById('menu');
 function startMatch(c){vsCpu=c;stageBase=Math.random()*STAGES.length|0;wins=[0,0];round=1;menu.classList.add('hide');cv.focus();startRound()}
 function startRound(){superFx=null;stage=(stageBase+round-1)%STAGES.length;for(const k in pressed)delete pressed[k];P[0].reset(300,1);P[1].reset(660,-1);timer=60;tick=0;mode='intro';msgT=110;sparks.length=0;shots.length=0;buf[0].length=buf[1].length=0}
+// 전체화면: 안드로이드는 바로, 아이폰은 홈 화면에 추가 안내
+const toast=document.getElementById('toast');let toastT;
+function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('on'),4000)}
+document.getElementById('fs').onclick=()=>{const d=document,el=d.documentElement;
+if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+const req=el.requestFullscreen||el.webkitRequestFullscreen;
+const ios=()=>say('아이폰은 공유 버튼에서 "홈 화면에 추가"를 하고 그 아이콘으로 열면 전체화면이 돼요.');
+if(!req)return ios();
+try{Promise.resolve(req.call(el)).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(ios)}catch(e){ios()}};
 // 터치 버튼: 누르는 동안 1P 키를 누른 것으로 친다
 for(const bt of document.querySelectorAll('#pad button')){const k=bt.dataset.k,sp=bt.dataset.sp;
 const down=e=>{e.preventDefault();bt.classList.add('on');if(sp){touch.sp=sp;pressed[sp==='spin'||sp==='pdunk'||sp==='ballkick'?'KeyG':'KeyF']=true}else{if(!keys[k])pressed[k]=true;keys[k]=true}};
