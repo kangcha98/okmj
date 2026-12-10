@@ -84,6 +84,11 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 @media(pointer:coarse){#fs{display:block}}
 #snd{position:absolute;top:4px;left:4px;z-index:6;width:max(28px,5.2%);height:auto;aspect-ratio:1;min-height:0;min-width:0;padding:0;font:18px/1 system-ui;background:#0e1424b0;color:#fff;box-shadow:none;border-radius:8px}
 #snd.off{color:#ff6b5b;text-decoration:line-through}
+#help{position:absolute;top:4px;left:calc(8px + max(28px,5.2%));z-index:6;width:max(28px,5.2%);aspect-ratio:1;min-height:0;min-width:0;padding:0;font:bold 18px/1 system-ui;background:#0e1424b0;color:#fff;box-shadow:none;border-radius:8px}
+#moves{position:fixed;inset:0;z-index:50;background:#0b0f1ef2;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;overflow:auto}
+#moves{justify-content:flex-start}#moves>h3{margin-top:auto!important}#moves>button{margin-bottom:auto}#moves.hide{display:none}#moves h3{margin:0;font-size:22px}#moves .mv-sub{margin:0;font-size:12px;color:#c8d0e6;text-align:center}
+#moves dl{display:grid;grid-template-columns:auto auto;gap:3px 14px;margin:4px 0;font-size:clamp(11px,2.4vw,16px)}#moves dt{color:#ffe14d;text-align:right}#moves dd{margin:0}
+.mainb .thr{min-width:56px}
 @media(display-mode:standalone),(display-mode:fullscreen){#fs{display:none!important}}
 #toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:7;max-width:90%;padding:8px 14px;border-radius:10px;background:#0b0f1ee8;color:#fff;font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.on{opacity:1}
@@ -99,6 +104,11 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 <div class="stage">
 <button id="fs" aria-label="전체화면">⛶</button>
 <button id="snd" aria-label="소리 켜기/끄기">♪</button>
+<button id="help" aria-label="기술표">?</button>
+<div id="moves" class="hide" role="dialog" aria-label="기술표"><h3>기술표</h3><p class="mv-sub">→는 상대 쪽, ←는 반대쪽. 터치 화면은 아래 기술 버튼으로 바로 쓸 수 있어요.</p><dl>
+<dt>장풍</dt><dd>↓ ↘ → + 펀치</dd><dt>어류겐</dt><dd>→ ↓ ↘ + 펀치</dd><dt>아따따뚜겐</dt><dd>↓ ↙ ← + 킥</dd><dt>번너클</dt><dd>↓ ↙ ← + 펀치</dd>
+<dt>파워덩크</dt><dd>→ ↓ ↘ + 킥</dd><dt>축구공</dt><dd>↓ ↘ → + 킥</dd><dt>잡기</dt><dd>붙어서 잡기 (가드 무시)</dd><dt>연속기</dt><dd>펀치 펀치 펀치 킥 킥 킥</dd>
+<dt>6연타 버튼</dt><dd>한 번에 연속기 (데미지 70%)</dd><dt>초필살기</dt><dd>↓ ↘ → ↓ ↘ → + 펀치, 체력 30% 이하 때 한 번</dd></dl><button id="movesX" class="p2">닫기</button></div>
 <div id="toast" role="status"></div>
 <canvas id="c" width="960" height="540" tabindex="0"></canvas>
 <div class="menu" id="menu">
@@ -121,13 +131,13 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 <h3 id="selT">1P 캐릭터 선택</h3>
 <div class="grid" id="grid"></div>
 <p id="selD"></p>
-<div class="row"><button id="selBack">뒤로</button><button id="selRand" class="p2">랜덤</button></div>
+<div class="row"><button id="selBack">뒤로</button><button id="selRand" class="p2">랜덤</button><button id="selDiff">CPU: 보통</button></div>
 </div>
 </div>
 <div class="pad" id="pad">
 <div class="sps"><button data-sp="fireball" class="p2">장풍</button><button data-sp="upper" class="p2">어류겐</button><button data-sp="spin" class="p2">아따따뚜겐</button><button data-sp="dash" class="p2">번너클</button><button data-sp="pdunk" class="p2">파워덩크</button><button data-sp="ballkick" class="p2">축구공</button><button data-sp="super" class="p1">초필살</button><button data-sp="combo" class="p1">6연타</button></div>
 <div class="dpad"><button data-k="KeyW" class="u">▲</button><button data-k="KeyA" class="l">◀</button><button data-k="KeyS" class="d">▼</button><button data-k="KeyD" class="r">▶</button></div>
-<div class="acts"><div class="mainb"><button data-k="KeyF" class="p1">펀치</button><button data-k="KeyG" class="p1">킥</button></div></div>
+<div class="acts"><div class="mainb"><button data-sp="throw" class="p2 thr">잡기</button><button data-k="KeyF" class="p1">펀치</button><button data-k="KeyG" class="p1">킥</button></div></div>
 </div>
 <div class="keys">
 <div class="k"><h3>1P</h3><dl>
@@ -141,6 +151,7 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 <dt>번너클</dt><dd><kbd>↓</kbd> <kbd>↙</kbd> <kbd>←</kbd> + 펀치</dd>
 <dt>파워덩크</dt><dd><kbd>→</kbd> <kbd>↓</kbd> <kbd>↘</kbd> + 킥</dd>
 <dt>축구공</dt><dd><kbd>↓</kbd> <kbd>↘</kbd> <kbd>→</kbd> + 킥</dd>
+<dt>잡기</dt><dd>붙어서 <kbd>R</kbd> (가드 무시)</dd>
 <dt>연속기</dt><dd>펀치 펀치 펀치 킥 킥 킥, 또는 <kbd>H</kbd> 한 번</dd>
 <dt>초필살기</dt><dd><kbd>↓</kbd> <kbd>↘</kbd> <kbd>→</kbd> <kbd>↓</kbd> <kbd>↘</kbd> <kbd>→</kbd> + 펀치</dd></dl></div>
 <div class="k b"><h3>2P</h3><dl>
@@ -154,6 +165,7 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 <dt>번너클</dt><dd><kbd>↓</kbd> <kbd>↙</kbd> <kbd>←</kbd> + 펀치</dd>
 <dt>파워덩크</dt><dd><kbd>→</kbd> <kbd>↓</kbd> <kbd>↘</kbd> + 킥</dd>
 <dt>축구공</dt><dd><kbd>↓</kbd> <kbd>↘</kbd> <kbd>→</kbd> + 킥</dd>
+<dt>잡기</dt><dd>붙어서 <kbd>;</kbd> 또는 숫자패드 <kbd>4</kbd> (가드 무시)</dd>
 <dt>연속기</dt><dd>펀치 펀치 펀치 킥 킥 킥, 또는 <kbd>'</kbd> 나 숫자패드 <kbd>3</kbd> 한 번</dd>
 <dt>초필살기</dt><dd><kbd>↓</kbd> <kbd>↘</kbd> <kbd>→</kbd> <kbd>↓</kbd> <kbd>↘</kbd> <kbd>→</kbd> + 펀치</dd></dl></div>
 </div>
@@ -170,8 +182,8 @@ const block=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Slash','Per
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(block.includes(e.code))e.preventDefault();if(!keys[e.code])pressed[e.code]=true;keys[e.code]=true;onKey(e.code)});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-const MAP=[{l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],p:['KeyF'],k:['KeyG'],c:['KeyH']},
-{l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],p:['Period','Numpad1'],k:['Slash','Numpad2'],c:['Numpad3','Quote']}];
+const MAP=[{l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],p:['KeyF'],k:['KeyG'],c:['KeyH'],t:['KeyR']},
+{l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],p:['Period','Numpad1'],k:['Slash','Numpad2'],c:['Numpad3','Quote'],t:['Numpad4','Semicolon']}];
 const any=(a,o)=>a.some(c=>o[c]);
 // 커맨드 입력: 상대 기준 방향(d, df, f, b, n)이 바뀔 때마다 기록해 두고 펀치 때 검사
 const buf=[[],[]],touch={sp:null};let frame=0;
@@ -186,6 +198,7 @@ if(o.punch&&P[i].canSuper&&seq(b,[['d'],['df','f'],['d'],['df','f']],45)){o.sp='
 if(o.kick&&seq(b,[['f'],['d','df'],['df','f']],22)){o.sp='pdunk';b.length=0}else if(o.kick&&qb){o.sp='spin';b.length=0}else if(o.kick&&seq(b,[['d'],['df','f']],18)&&(tk==='f'||tk==='df')){o.sp='ballkick';b.length=0}
 if(o.sp==='super'){}else if(o.punch&&qb)o.sp='dash';else if(o.punch){if(seq(b,[['f'],['d','df'],['df','f']],22))o.sp='upper';else if(seq(b,[['d'],['df','f']],18)&&(tk==='f'||tk==='df'))o.sp='fireball';if(o.sp)b.length=0}
 if(any(m.c,pressed)){o.sp='combo';o.punch=1}
+if(any(m.t,pressed)){o.sp='throw';o.punch=1}
 if(tsp&&touch.sp){o.sp=touch.sp;touch.sp=null}
 return o}
 
@@ -198,18 +211,19 @@ spin:{s:6,a:30,r:14,dmg:5,reach:62,y:-84,h:44,kb:3,stun:14},
 dash:{s:7,a:16,r:16,dmg:13,reach:66,y:-96,h:36,kb:8,stun:20},
 ballkick:{s:8,a:2,r:20,dmg:10,reach:30,y:-30,h:30,kb:4,stun:16},
 super:{s:26,a:36,r:22,dmg:6,reach:W,y:-96,h:64,kb:2,stun:14},
-pdunk:{s:4,a:26,r:16,dmg:8,reach:58,y:-120,h:70,kb:4,stun:22}};
+pdunk:{s:4,a:26,r:16,dmg:8,reach:58,y:-120,h:70,kb:4,stun:22},
+throw:{s:4,a:3,r:24,dmg:13,reach:58,y:-80,h:70,kb:9,stun:34}};
 const shots=[];let superFx=null,comboFx=null;const cam={z:1,L:0,T:0};const CHAIN=['punch','punch','punch','kick','kick','kick'];
 const NET={role:null,idx:-1,fx:[],fxId:0};
 
 // 캐릭터: 머리 모양(head)과 색, 능력치(spd 걷기, jmp 점프, pow 공격력, def 방어력)
 const CH=[
-{name:'닥차니',head:'chick',col:'#f6f1e4',dark:'#cfc4a8',leg:'#f2a227',band:'#e8322c',skin:'#fffaf0',alt:['#c9875a','#8f5a37'],spd:5,jmp:17,pow:0.88,def:0.9,desc:'빠르고 높이 뛰지만 맷집이 약함'},
-{name:'두껍',head:'toad',col:'#6f8a34',dark:'#4c6022',band:'#e9d27c',skin:'#9cb84c',alt:['#8a5f9e','#5e3c6e'],spd:3.5,jmp:13.5,pow:1.2,def:1.2,desc:'느리지만 한 방이 묵직함'},
-{name:'강차',head:'bun',col:'#c8282c',dark:'#86191c',band:'#f2c84b',alt:['#2d3a8c','#1b2458'],spd:4.7,jmp:15.5,pow:0.95,def:0.95,desc:'쿵푸 사범, 몸놀림이 가벼움'},
+{name:'닥차니',head:'chick',col:'#f6f1e4',dark:'#cfc4a8',leg:'#f2a227',band:'#e8322c',skin:'#fffaf0',alt:['#c9875a','#8f5a37'],spd:5.2,jmp:17,pow:1.12,def:1,desc:'빠르고 높이 뛰지만 맷집이 약함'},
+{name:'두껍',head:'toad',col:'#6f8a34',dark:'#4c6022',band:'#e9d27c',skin:'#9cb84c',alt:['#8a5f9e','#5e3c6e'],spd:3.5,jmp:13.5,pow:1.12,def:1.12,desc:'느리지만 한 방이 묵직함'},
+{name:'강차',head:'bun',col:'#c8282c',dark:'#86191c',band:'#f2c84b',alt:['#2d3a8c','#1b2458'],spd:5,jmp:15.5,pow:1.1,def:1.02,desc:'쿵푸 사범, 몸놀림이 가벼움'},
 {name:'뽕어니',head:'comic',col:'#ffcf3a',dark:'#c3951a',band:'#e23d6d',alt:['#9adf4a','#5f9a22'],spd:4.2,jmp:15,pow:1.05,def:1.05,desc:'능청맞은 개그맨, 다재다능'},
 {name:'사각',head:'square',col:'#7b5cd6',dark:'#523b99',band:'#f4f4f8',alt:['#e0742c','#9c4c17'],spd:4,jmp:15,pow:1.1,def:1.1,desc:'얼굴만큼 몸도 단단한 네모'},
-{name:'악덕BOSS',head:'boss',col:'#22242f',dark:'#0e0f16',band:'#d01c2a',skin:'#e6c09a',alt:['#5a1a1f','#300b0f'],spd:3.8,jmp:14,pow:2,def:0.8,size:1.18,ui:'#e0b84a',desc:'힘은 두 배, 맷집은 약한 무시무시한 사장님'}];
+{name:'악덕BOSS',head:'boss',col:'#22242f',dark:'#0e0f16',band:'#d01c2a',skin:'#e6c09a',alt:['#5a1a1f','#300b0f'],spd:3.4,jmp:13,pow:2,def:0.6,size:1.18,ui:'#e0b84a',desc:'힘은 두 배, 맷집은 약한 무시무시한 사장님'}];
 class Fighter{
 setChar(c,alt){this.c=c;this.ci=CH.indexOf(c);this.alt=!!alt;this.name=c.name;this.head=c.head;this.band=c.band;this.skin=c.skin||'#f3d2b3';this.leg=c.leg;[this.col,this.dark]=alt?c.alt:[c.col,c.dark];this.ui=c.ui||this.col}
 reset(x,face){Object.assign(this,{x,y:GROUND,vx:0,vy:0,face,hp:100,shown:100,st:'idle',t:0,atk:null,hit:false,stun:0,flash:0,anim:0,ko:0,su:false,chain:[],qa:null,qt:0,combo:0,comboT:0,win:false,line:null})}
@@ -225,7 +239,7 @@ if(this.atk){this.t++;const m=MOVES[this.atk];
 // 연속기: 펀치 펀치 펀치 킥 킥 킥. 맞힌 뒤 다음 버튼을 누르면 바로 이어진다 (조금 일찍 눌러도 기억해 둔다)
 if(inp.punch||inp.kick){this.qa=this.qa||[];this.qa.push(inp.punch?'punch':'kick');if(this.qa.length>3)this.qa.shift();this.qt=24}else if(this.qt>0&&--this.qt===0)this.qa=null;
 if(this.hit&&this.qa&&this.qa.length&&(this.atk==='punch'||this.atk==='kick')&&this.t>=m.s&&!this.air){const nx=this.chain.concat(this.qa[0]);
-if(nx.every((a,i)=>a===CHAIN[i])){this.chain=nx;this.qa.shift();this.qt=24;const c=this.chain;this.start(c[c.length-1]);this.chain=c;this.x+=this.face*8;this.phys();return}}
+if(nx.every((a,i)=>a===CHAIN[i])){this.chain=nx;this.qa.shift();this.qt=24;const c=this.chain,au=this.auto;this.start(c[c.length-1]);this.chain=c;this.auto=au;this.x+=this.face*8;this.phys();return}}
 if(this.atk==='upper'&&this.t===m.s){this.vy=-13;this.vx=this.face*2.5}
 if(this.atk==='fireball'&&this.t===m.s)shots.push({o:this,x:this.x+this.face*44,y:this.y-94,vx:this.face*7.5,vy:0,a:0});
 if(this.atk==='ballkick'&&this.t===m.s)shots.push({o:this,x:this.x+this.face*46,y:this.y-24,vx:this.face*6.5,vy:-4.2,a:0,ball:1});if(!this.air&&this.atk!=='air'&&this.atk!=='spin')this.vx*=0.7;
@@ -239,7 +253,7 @@ if(!this.air)this.face=op.x>this.x?1:-1;
 if(this.air){if(inp.punch||inp.kick)this.start('air');this.phys();return}
 if((inp.sp==='fireball'||inp.sp==='ballkick')&&shots.some(s=>s.o===this))inp.sp=null;
 if(inp.sp==='super'){if(this.canSuper){this.su=true;superFx={f:this,t:MOVES.super.s+6};sfx('super')}else inp.sp=null}
-if(inp.sp==='combo'){this.start('punch');this.chain=['punch'];this.qa=CHAIN.slice(1);this.qt=90;this.phys();return}
+if(inp.sp==='combo'){this.start('punch');this.chain=['punch'];this.qa=CHAIN.slice(1);this.qt=90;this.auto=true;this.phys();return}
 if(inp.sp){this.start(inp.sp);this.phys();return}
 if(inp.down){this.st='guard';this.vx=0;this.phys();return}
 const dir=(inp.right?1:0)-(inp.left?1:0);
@@ -247,7 +261,7 @@ this.vx=dir*this.c.spd;this.st=dir?'walk':'idle';
 if(inp.up){this.vy=-this.c.jmp;this.vx=dir*5;this.st='jump'}
 if(inp.punch)this.start('punch');else if(inp.kick)this.start('kick');if(this.atk==='punch'||this.atk==='kick'){this.chain=[this.atk];this.qa=null}
 this.phys()}
-start(a){this.atk=a;this.t=0;this.hit=false;this.chain=[];if(a!=='air')this.vx=0}
+start(a){this.atk=a;this.t=0;this.hit=false;this.chain=[];this.auto=false;if(a!=='air')this.vx=0}
 phys(){this.vy+=0.8;this.x+=this.vx;this.y+=this.vy;
 if(this.y>=GROUND){this.y=GROUND;this.vy=0;if(this.st==='jump')this.st='idle'}
 this.x=Math.max(40,Math.min(W-40,this.x))}
@@ -264,23 +278,25 @@ const P=[new Fighter(),new Fighter()];P[0].setChar(CH[0]);P[1].setChar(CH[1]);
 const over=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
 
 // CPU: 거리 보고 다가가거나 때리고, 상대가 때리면 가끔 막는다
-const ai={t:0,dir:0,guard:0};
+const ai={t:0,dir:0,guard:0};let diff=1;try{diff=+(localStorage.getItem('okmj-diff')||1)}catch(e){}
+const DIFF=['쉬움','보통','어려움'],cpr=p=>Math.random()<p*[0.45,1,1.7][diff];
 function cpu(me,op){
 const d=op.x-me.x,ad=Math.abs(d),to=Math.sign(d)||1;const o={left:0,right:0,up:0,down:0,punch:0,kick:0,sp:null};
-if(!me.air&&shots.some(s=>s.o===op&&Math.abs(s.x-me.x)<160&&Math.sign(s.vx)===to*-1)&&Math.random()<0.1){if(Math.random()<0.5)ai.guard=20;else o.up=1,ai.dir=to}
+if(!me.air&&shots.some(s=>s.o===op&&Math.abs(s.x-me.x)<160&&Math.sign(s.vx)===to*-1)&&cpr(0.1)){if(Math.random()<0.5)ai.guard=20;else o.up=1,ai.dir=to}
 if(ai.guard>0){ai.guard--;o.down=1;return o}
-if(op.atk&&op.phase()==='s'&&ad<120&&!me.air&&Math.random()<0.4){ai.guard=16;o.down=1;return o}
+if(op.atk&&op.phase()==='s'&&ad<120&&!me.air&&cpr(0.4)){ai.guard=16;o.down=1;return o}
 if(--ai.t<=0){const r=Math.random();ai.dir=0;
 if(ad>150){ai.dir=to;ai.t=10+Math.random()*15;if(r<0.06)o.up=1}
 else if(ad>92){if(r<0.35)o.kick=1;else if(r<0.8)ai.dir=to;else if(r<0.9)o.up=1,ai.dir=to;ai.t=14+Math.random()*12}
 else{if(r<0.45)o.punch=1;else if(r<0.65)o.kick=1;else if(r<0.8)ai.dir=-to;else if(r<0.88)ai.guard=20;ai.t=16+Math.random()*16}}
-if(me.air&&ad<90&&Math.random()<0.15)o.kick=1;
-if(me.atk&&me.hit&&me.chain.length&&me.chain.length<6&&Math.random()<0.5){const n=CHAIN[me.chain.length];o.punch=n==='punch'?1:0;o.kick=n==='kick'?1:0}
-if(!me.air&&!me.atk&&op.air&&ad<130&&Math.random()<0.12)o.sp=Math.random()<0.7?'upper':'pdunk';
-if(!me.air&&!me.atk&&me.canSuper&&ad<520&&Math.random()<0.03)o.sp='super';
-if(!me.air&&!me.atk&&ad>230&&Math.random()<0.012)o.sp=Math.random()<0.7?'fireball':'ballkick';
-if(!me.air&&!me.atk&&op.air&&ad>140&&ad<320&&Math.random()<0.03)o.sp='ballkick';
-if(!me.air&&!me.atk&&!op.atk&&ad>110&&ad<220&&Math.random()<0.01)o.sp=Math.random()<0.5?'spin':'dash';
+if(me.air&&ad<90&&cpr(0.15))o.kick=1;
+if(me.atk&&me.hit&&me.chain.length&&me.chain.length<6&&cpr(0.5)){const n=CHAIN[me.chain.length];o.punch=n==='punch'?1:0;o.kick=n==='kick'?1:0}
+if(!me.air&&!me.atk&&op.air&&ad<130&&cpr(0.12))o.sp=Math.random()<0.7?'upper':'pdunk';
+if(!me.air&&!me.atk&&me.canSuper&&ad<520&&cpr(0.03))o.sp='super';
+if(!me.air&&!me.atk&&ad>230&&cpr(0.012))o.sp=Math.random()<0.7?'fireball':'ballkick';
+if(!me.air&&!me.atk&&op.air&&ad>140&&ad<320&&cpr(0.03))o.sp='ballkick';
+if(!me.air&&!me.atk&&!op.atk&&ad>110&&ad<220&&cpr(0.01))o.sp=Math.random()<0.5?'spin':'dash';
+if(!me.air&&!me.atk&&ad<70&&(op.st==='guard'||op.st==='idle')&&cpr(0.015))o.sp='throw';
 if(ai.dir>0)o.right=1;if(ai.dir<0)o.left=1;return o}
 
 let mode='title',vsCpu=false,round=1,wins=[0,0],timer=60,tick=0,msg='',msgT=0,stop=0,shake=0,paused=false,result='';
@@ -316,10 +332,14 @@ try{localStorage.setItem('okmj-rec',JSON.stringify(REC))}catch(e){}}
 const cards=[...grid.children],ports=CH.map(c=>{const f=new Fighter();f.setChar(c);f.reset(0,1);return f});
 cards.forEach((b,i)=>{b.onclick=()=>{cur=i;choose(i)};b.onpointerenter=()=>{cur=i;renderSel()}});
 document.getElementById('selRand').onclick=()=>choose(Math.random()*CH.length|0);
+const diffBtn=document.getElementById('selDiff');diffBtn.onclick=()=>{diff=(diff+1)%3;try{localStorage.setItem('okmj-diff',diff)}catch(e){}renderSel()};
+const movesEl=document.getElementById('moves');let helpPaused=false;
+function showMoves(on){movesEl.classList.toggle('hide',!on);if(on&&!NET.role&&(mode==='fight'||mode==='intro')&&!paused){paused=true;helpPaused=true}if(!on&&helpPaused){paused=false;helpPaused=false}}
+document.getElementById('help').onclick=()=>showMoves(movesEl.classList.contains('hide'));document.getElementById('movesX').onclick=()=>showMoves(false);
 document.getElementById('selBack').onclick=back;
 function openSelect(c){vsCpu=c;menu.classList.add('hide');sel.classList.remove('hide');mode='select';picker=0;cur=pick[0];renderSel()}
 function renderSel(){document.getElementById('selT').textContent=NET.role?(NET.mySel>=0?'상대가 고르는 중…':'내 캐릭터 선택 ('+(NET.idx+1)+'P)'):picker===0?'1P 캐릭터 선택':vsCpu?'CPU 상대 선택':'2P 캐릭터 선택';
-const c=CH[cur];document.getElementById('selD').textContent=c.name+': '+c.desc;
+const c=CH[cur];document.getElementById('selD').textContent=c.name+': '+c.desc;diffBtn.textContent='CPU: '+DIFF[diff];diffBtn.style.display=vsCpu&&!NET.role?'':'none';
 cards.forEach((b,i)=>{const r=recOf(CH[i]);b.querySelector('.rec').textContent=r[0]+'승 '+r[1]+'패';b.classList.toggle('cur',i===cur);b.classList.toggle('c1',!NET.role&&picker===1&&i===pick[0]&&i!==cur)})}
 function choose(i){if(NET.role){if(NET.spect)return;NET.mySel=i;cur=i;NET.room.presence({sel:i}).catch(()=>{});renderSel();onRoomPeers();return}
 pick[picker]=i;if(picker===0){picker=1;cur=pick[1];renderSel();return}
@@ -397,7 +417,7 @@ NET.hostSeen=true;NET.other=h;const gp=h.presence.gp;
 if(gp&&gp!==NET.me){if(!NET.spect){NET.spect=true;netBox.classList.add('hide');sel.classList.add('hide');menuP.textContent=''}}
 else if(mode==='net'&&gp===NET.me)openOnlineSelect();
 applySnap(h.presence.s)}}
-const SPS=['combo','fireball','upper','spin','dash','pdunk','ballkick','super'];
+const SPS=['throw','combo','fireball','upper','spin','dash','pdunk','ballkick','super'];
 function guestInput(){const o={left:0,right:0,up:0,down:0,punch:0,kick:0,sp:null},g=NET.other&&NET.other.presence&&NET.other.presence.in;if(!g||typeof g!=='object')return o;
 o.left=!!g.l;o.right=!!g.r;o.down=!!g.d;
 for(const e of Array.isArray(g.ev)?g.ev:[]){if(!Array.isArray(e))continue;const [id,t]=e;if(typeof id!=='number'||id<=NET.lastEv)continue;NET.lastEv=id;
@@ -483,13 +503,16 @@ if(mode==='fight')sfx('go');
 if(mode==='roundEnd'){if(P.some(f=>f.hp<=0))sfx('ko');const w=P.find(f=>f.win);if(w)setTimeout(()=>speak(w,'win'),500)}
 if(mode==='over')sfx('win')}
 // 기술 쓸 때 기술명 외치기 (호스트, 게스트 모두 화면 상태로 감지)
-const SHOUT={fireball:'장풍!',upper:'어류겐!',spin:'아따따뚜겐!',dash:'번너클!',pdunk:'파워덩크!',ballkick:'축구공!',super:'초필살기!'};
+const SHOUT={fireball:'장풍!',upper:'어류겐!',spin:'아따따뚜겐!',dash:'번너클!',throw:'잡았다!',pdunk:'파워덩크!',ballkick:'축구공!',super:'초필살기!'};
 function shout(f,txt){f.line={txt,t:55};if(!AU.on||!window.speechSynthesis)return;const L=LINES[f.head]||{p:1,r:1};
-try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace('!',''));u.lang='ko-KR';u.pitch=L.p;u.rate=Math.min(2,L.r*1.35);u.volume=1;const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+try{if(speechSynthesis.speaking&&shout.by===f)speechSynthesis.cancel();shout.by=f;const u=new SpeechSynthesisUtterance(txt.replace('!',''));u.onend=()=>{if(shout.by===f)shout.by=null};u.lang='ko-KR';u.pitch=L.p;u.rate=Math.min(2,L.r*1.35);u.volume=1;const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function shouts(){for(const f of P){const a=f.atk;if(a&&SHOUT[a]&&(a!==f._sa||f.t<f._st)&&mode==='fight')shout(f,a==='super'&&f.head==='boss'?'구조조정!':SHOUT[a]);f._sa=a;f._st=f.t}}
-function drawLines(){shouts();for(const f of P){if(!f.line||f.line.t<=0)continue;f.line.t--;const x=Math.max(90,Math.min(W-90,f.x)),y=f.y-170;
-ctx.font='18px '+FONT;const w=ctx.measureText(f.line.txt).width+24;ctx.globalAlpha=Math.min(1,f.line.t/20);ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(x-w/2,y-20,w,34,12);ctx.fill();
-ctx.beginPath();ctx.moveTo(x-6,y+14);ctx.lineTo(x,y+26);ctx.lineTo(x+6,y+14);ctx.fill();ctx.fillStyle=INK;ctx.textAlign='center';ctx.fillText(f.line.txt,x,y+4);ctx.globalAlpha=1}}
+function drawLines(){shouts();ctx.font='18px '+FONT;const B=P.map(f=>{if(!f.line||f.line.t<=0)return null;const w=ctx.measureText(f.line.txt).width+24;return{w,x:Math.max(w/2+8,Math.min(W-w/2-8,f.x)),y:f.y-150*(f.c&&f.c.size||1)-20}});
+// 두 말풍선이 겹치면 나중 사람 것을 위로 올린다
+if(B[0]&&B[1]&&Math.abs(B[0].x-B[1].x)<(B[0].w+B[1].w)/2+6&&Math.abs(B[0].y-B[1].y)<40){const k=P[0].line.t<P[1].line.t?0:1;B[k].y=Math.min(B[0].y,B[1].y)-42}
+P.forEach((f,i)=>{const b=B[i];if(!b)return;f.line.t--;const {x,y,w}=b;
+ctx.font='18px '+FONT;ctx.globalAlpha=Math.min(1,f.line.t/20);ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(x-w/2,y-20,w,34,12);ctx.fill();
+ctx.beginPath();ctx.moveTo(x-6,y+14);ctx.lineTo(x,y+26);ctx.lineTo(x+6,y+14);ctx.fill();ctx.fillStyle=INK;ctx.textAlign='center';ctx.fillText(f.line.txt,x,y+4);ctx.globalAlpha=1})}
 
 function endRound(){
 const [a,b]=P;let w=-1;
@@ -513,7 +536,7 @@ P[0].update(i0,P[1]);P[1].update(i1,P[0]);
 const [a,b]=P,dx=b.x-a.x;if(Math.abs(dx)<44&&Math.abs(a.y-b.y)<100){const push=(44-Math.abs(dx))/2*(Math.sign(dx)||1);a.x-=push;b.x+=push;a.x=Math.max(40,Math.min(W-40,a.x));b.x=Math.max(40,Math.min(W-40,b.x))}
 frame++;
 if(fight)for(let i=0;i<2;i++){const at=P[i],df=P[1-i],hb=at.hitbox();
-if(hb&&df.st!=='ko'&&over(hb,df.hurtbox())){at.hit=true;const m=MOVES[at.atk];hitWith(at,at.atk,df,at.x+at.face*m.reach*0.85,at.y+m.y)}}
+if(hb&&df.st!=='ko'&&!(at.atk==='throw'&&(df.air||df.st==='hit'))&&over(hb,df.hurtbox())){at.hit=true;const m=MOVES[at.atk];hitWith(at,at.atk,df,at.x+at.face*m.reach*0.85,at.y+m.y)}}
 for(const s of shots){s.x+=s.vx;s.y+=s.vy;s.a++;if(s.y<-40)s.dead=1;const df=s.o===P[0]?P[1]:P[0];
 if(s.x<-40||s.x>W+40)s.dead=1;
 for(const t of shots)if(t!==s&&t.o!==s.o&&!t.dead&&Math.abs(t.x-s.x)<30){s.dead=t.dead=1;burst(s.x,s.y,'#fff',16);shake=5}
@@ -523,10 +546,10 @@ if(mode==='intro'){if(--msgT<=0)mode='fight'}
 else if(fight){if(++tick%60===0&&--timer<=0){timer=0;endRound()}}
 else if(mode==='roundEnd'){if(--msgT<=0){if(wins[0]>=2||wins[1]>=2||round>=5){mode='over';record()}else{round++;startRound()}}}
 for(const k in pressed)delete pressed[k]}
-function hitWith(at,atk,df,sx,sy){const m=MOVES[atk],face=atk==='fireball'||atk==='ballkick'?Math.sign(df.x-at.x)||at.face:at.face,dmg=m.dmg*at.c.pow/df.c.def*(at.chain&&at.chain.length===6&&atk==='kick'?2:1),fin=at.chain&&at.chain.length===6&&atk==='kick',chained=at.chain&&at.chain.length>1&&(atk==='punch'||atk==='kick');
-const blocked=df.st==='guard'&&df.face===-face;
+function hitWith(at,atk,df,sx,sy){const m=MOVES[atk],face=atk==='fireball'||atk==='ballkick'?Math.sign(df.x-at.x)||at.face:at.face,dmg=m.dmg*at.c.pow/df.c.def*(at.chain&&at.chain.length===6&&atk==='kick'?(at.auto?1.4:2):1)*(at.auto?0.7:1),fin=at.chain&&at.chain.length===6&&atk==='kick',chained=at.chain&&at.chain.length>1&&(atk==='punch'||atk==='kick');
+const blocked=atk!=='throw'&&df.st==='guard'&&df.face===-face;
 if(blocked){df.hp-=Math.ceil(dmg*0.15);df.vx=face*m.kb*0.7;df.stun=8;burst(sx,sy,'#bfe6ff',6);stop=3}
-else{at.combo=df.stun>0&&df.st==='hit'?at.combo+1:1;at.comboT=90;df.hp-=Math.round(dmg);df.st='hit';df.stun=m.stun;df.atk=null;df.vx=face*m.kb*(chained&&!fin?0.45:1);df.flash=6;if(df.air||atk==='upper'||atk==='pdunk')df.vy=atk==='upper'?-11:atk==='pdunk'?-7:-4;burst(sx,sy,fxOf(at).sc,atk==='upper'||atk==='super'?22:14,fxOf(at).sh);stop=atk==='super'?3:atk==='upper'?10:6;shake=atk==='punch'?4:atk==='super'?8:atk==='upper'?10:7;
+else{at.combo=df.stun>0&&df.st==='hit'?at.combo+1:1;at.comboT=90;df.hp-=Math.round(dmg);df.st='hit';df.stun=m.stun;df.atk=null;df.vx=face*m.kb*(chained&&!fin?0.45:1);df.flash=6;if(atk==='throw'){df.vy=-9;df.x+=face*20}else if(df.air||atk==='upper'||atk==='pdunk')df.vy=atk==='upper'?-11:atk==='pdunk'?-7:-4;burst(sx,sy,fxOf(at).sc,atk==='upper'||atk==='super'?22:14,fxOf(at).sh);stop=atk==='super'?3:atk==='upper'?10:6;shake=atk==='punch'?4:atk==='super'?8:atk==='upper'?10:7;
 if(fin){df.vy=-10;df.vx=face*9;df.stun=34;stop=14;shake=14;burst(sx,sy,fxOf(at).sc,34,fxOf(at).sh);comboFx={f:at,t:70};at.chain=[]}}
 if(df.hp<=0){df.hp=0;df.st='ko';df.stun=0;df.vy=-9;df.vx=face*6;stop=30;shake=12;if(mode==='fight')endRound()}}
 // 캐릭터별 이펙트: 타격 조각 모양(sh), 색(sc), 초필살 빔 색(beam), 장풍 모양(proj)
@@ -616,6 +639,7 @@ p.sh=[-6*e,-96];p.hd=[-6*e+2,-114];p.fk=[[16+16*e,-40-24*e],[16+70*e,-30-42*e]];
 if(f.atk==='fireball'){if(ph==='s'){p.fa=[[2,-84],[-10,-90]];p.ba=[[-6,-80],[-14,-86]];p.sh=[-4,-96];p.hd=[-2,-114]}
 else{p.sh=[10,-96];p.hd=[13,-114];p.fa=[[30,-94],[50,-96]];p.ba=[[26,-86],[46,-86]];p.fk=[[20,-30],[28,0]]}}
 if(f.atk==='spin'&&ph==='a'){p.hip=[0,-62];p.sh=[0,-102];p.hd=[2,-120];p.fk=[[30,-72],[66,-82]];p.bk=[[-10,-74],[-46,-82]];p.fa=[[16,-98],[30,-104]];p.ba=[[-14,-98],[-28,-104]]}
+if(f.atk==='throw'){if(ph==='r'){p.fa=[[20,-108],[30,-130]];p.ba=[[14,-104],[24,-128]];p.sh=[-2,-98];p.hd=[-4,-116]}else{p.fa=[[22,-90],[44,-92]];p.ba=[[18,-86],[40,-84]];p.sh=[8,-96];p.hd=[12,-114]}}
 if(f.atk==='dash'){if(ph==='s'){p.sh=[-8,-94];p.hd=[-8,-112];p.fa=[[-6,-80],[-18,-88]]}
 else if(ph==='a'){p.sh=[16,-94];p.hd=[22,-110];p.fa=[[38,-96],[62,-98]];p.ba=[[0,-82],[-12,-74]];p.bk=[[-14,-26],[-30,0]];p.fk=[[16,-30],[22,0]]}}
 if(f.atk==='ballkick'){if(ph==='s'){p.fk=[[-4,-34],[-26,-18]];p.sh=[6,-96];p.hd=[10,-114];p.ba=[[-8,-84],[-22,-80]]}
@@ -716,7 +740,6 @@ for(let k=0;k<14;k++)shape(F.sh,hx+f.face*Math.random()*Math.abs(end-hx),hy+(Mat
 if(superFx)text(superFx.f.name+' 초필살!',W/2,200,60,fxOf(superFx.f).beam[0]);
 drawLines();
 if(comboFx)text('6연타 연속기!',W/2,170,Math.min(64,40+(70-comboFx.t)*2),fxOf(comboFx.f).beam[0]);
-P.forEach((f,i)=>{if(f.combo>=2&&f.comboT>0){ctx.globalAlpha=Math.min(1,f.comboT/30);text(f.combo+' 연타',i?W-60:60,150,34,fxOf(f).beam[0],i?'right':'left');ctx.globalAlpha=1}});
 for(const s of shots){if(s.ball){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a*0.3*Math.sign(s.vx));circ(0,0,15,'#fff');ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,15,0,7);ctx.stroke();
 ctx.fillStyle=INK;ctx.beginPath();for(let k=0;k<5;k++){const a=k*1.2566-1.5708;ctx.lineTo(Math.cos(a)*6,Math.sin(a)*6)}ctx.fill();
 for(let k=0;k<5;k++){const a=k*1.2566+1.5708;ctx.beginPath();ctx.arc(Math.cos(a)*13,Math.sin(a)*13,3.5,0,7);ctx.fill()}ctx.restore();
@@ -727,6 +750,7 @@ for(const s of sparks){ctx.globalAlpha=Math.min(1,s.l/10);shape(s.sh,s.x,s.y,s.r
 ctx.restore();
 if(mode==='title')return;
 hud();
+if(mode==='fight'||mode==='roundEnd')P.forEach((f,i)=>{if(f.combo>=2&&f.comboT>0){ctx.globalAlpha=Math.min(1,f.comboT/30);text(f.combo+' 연타',i?W-78:78,146,34,fxOf(f).beam[0],i?'right':'left');ctx.globalAlpha=1}});
 if(mode==='intro'){text(msgT>45?'라운드 '+round:'싸워라!',W/2,250,msgT>45?64:84,msgT>45?'#fff':'#ffe14d');if(msgT>45)text(STAGES[stage].name,W/2,300,28,'#c8d0e6')}
 if(mode==='roundEnd')text(P.some(f=>f.hp<=0)?'K.O.':'시간 종료',W/2,230,84,'#ff6b5b'),text(result,W/2,300,44,'#fff');
 if(mode==='over'){ctx.fillStyle='rgba(11,15,30,.6)';ctx.fillRect(0,0,W,H);
