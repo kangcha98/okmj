@@ -39,7 +39,7 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #0009}
 .k dt{color:var(--dim)}
 kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-radius:5px;background:#0e1424;border:1px solid #3a4670;font:700 13px/22px system-ui;white-space:nowrap}
 .note{color:var(--dim);font-size:13px;margin-top:12px}
-.pad{display:none;justify-content:space-between;gap:12px;margin-top:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad{display:none;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:12px;touch-action:none;user-select:none;-webkit-user-select:none}
 .nh{margin:0;font:400 clamp(24px,4vw,40px)/1.1 "Black Han Sans",sans-serif}
 #net p{max-width:30em;text-align:center;padding:0 12px}#netS b{color:#ffe14d;font:400 1.6em "Black Han Sans",sans-serif;letter-spacing:.08em}
 #netCode{font:700 20px system-ui;width:9em;min-height:48px;padding:0 12px;border-radius:10px;border:2px solid #3a4670;background:#0e1424;color:var(--ink);text-transform:lowercase}
@@ -57,7 +57,21 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 .pad button{font-size:17px;padding:0;min-height:56px;touch-action:none;-webkit-touch-callout:none}
 .dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,56px);gap:6px}
 .dpad .u{grid-area:1/2}.dpad .l{grid-area:2/1}.dpad .d{grid-area:2/2}.dpad .r{grid-area:2/3}
-.acts{display:grid;grid-template-columns:repeat(2,minmax(72px,1fr));gap:6px}
+.acts{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.sps{order:-1;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.pad .sps button{font-size:12px;min-height:34px;padding:0 4px;white-space:nowrap;overflow:hidden;box-shadow:0 2px 0 #0009}
+.mainb{display:flex;gap:8px}.mainb button{min-width:76px;min-height:64px;font-size:19px}
+@media(pointer:coarse){
+.wrap{padding:6px 0 12px}.sub,.keys,.note{display:none}h1{font-size:22px;padding:0 10px;margin-bottom:6px}
+.stage{border-radius:0;box-shadow:none}
+.pad{padding:0 10px}}
+@media(pointer:coarse) and (orientation:landscape){
+.wrap{padding:0;max-width:none}h1{display:none}
+.stage{width:min(100vw,calc(100dvh*16/9));margin:0 auto}
+.pad{position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 12px;pointer-events:none;align-items:flex-end;z-index:5}
+.pad>*{pointer-events:auto}.sps{position:fixed;right:12px;bottom:76px;width:auto;grid-template-columns:repeat(4,auto)}.pad button{opacity:.6}
+.dpad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,50px)}.mainb button{min-height:56px;min-width:66px}}
+.pad.off{visibility:hidden}
 .pad button.on{filter:brightness(1.35);transform:translateY(2px)}
 @media(max-width:600px){.keys{grid-template-columns:minmax(0,1fr)}button{font-size:17px;padding:8px 18px}}
 </style>
@@ -92,8 +106,9 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 </div>
 </div>
 <div class="pad" id="pad">
+<div class="sps"><button data-sp="fireball" class="p2">장풍</button><button data-sp="upper" class="p2">어류겐</button><button data-sp="spin" class="p2">아따따뚜겐</button><button data-sp="dash" class="p2">번너클</button><button data-sp="pdunk" class="p2">파워덩크</button><button data-sp="ballkick" class="p2">축구공</button><button data-sp="super" class="p1">초필살</button></div>
 <div class="dpad"><button data-k="KeyW" class="u">▲</button><button data-k="KeyA" class="l">◀</button><button data-k="KeyS" class="d">▼</button><button data-k="KeyD" class="r">▶</button></div>
-<div class="acts"><button data-k="KeyF" class="p1">펀치</button><button data-k="KeyG" class="p1">킥</button><button data-sp="fireball" class="p2">장풍</button><button data-sp="upper" class="p2">어류겐</button><button data-sp="spin" class="p2">아따따뚜겐</button><button data-sp="dash" class="p2">번너클</button><button data-sp="pdunk" class="p2">파워덩크</button><button data-sp="ballkick" class="p2">축구공</button><button data-sp="super" class="p1">초필살</button></div>
+<div class="acts"><div class="mainb"><button data-k="KeyF" class="p1">펀치</button><button data-k="KeyG" class="p1">킥</button></div></div>
 </div>
 <div class="keys">
 <div class="k"><h3>1P</h3><dl>
@@ -127,7 +142,7 @@ kbd{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border-r
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
-const cv=document.getElementById('c');let ctx=cv.getContext('2d');
+const cv=document.getElementById('c');const padEl=document.getElementById('pad');let ctx=cv.getContext('2d');
 const W=960,H=540,GROUND=462,FONT='"Black Han Sans",sans-serif';
 const keys={},pressed={};
 const block=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Slash','Period'];
@@ -537,6 +552,7 @@ ctx.fillStyle='#0b0f1e';ctx.fillRect(W/2-34,18,68,52);text(String(timer),W/2,60,
 function draw(){
 ctx.save();if(shake>0.5)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
 ctx.drawImage(BG[stage],0,0);
+padEl.classList.toggle('off',!['intro','fight','roundEnd'].includes(mode));
 if(mode==='select'){ctx.restore();drawPorts();return}
 if(mode==='net'){ctx.restore();return}
 if(mode==='title'){P[0].x=360;P[1].x=600;P[0].face=1;P[1].face=-1}
