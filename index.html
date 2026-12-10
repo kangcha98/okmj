@@ -222,7 +222,7 @@ dash:{s:7,a:16,r:16,dmg:13,reach:66,y:-96,h:36,kb:8,stun:20},
 ballkick:{s:8,a:2,r:20,dmg:10,reach:30,y:-30,h:30,kb:4,stun:16},
 super:{s:26,a:36,r:22,dmg:6,reach:W,y:-96,h:64,kb:2,stun:14},
 pdunk:{s:4,a:26,r:16,dmg:8,reach:58,y:-120,h:70,kb:4,stun:22},
-throw:{s:4,a:3,r:24,dmg:13,reach:58,y:-80,h:70,kb:9,stun:34},
+throw:{s:4,a:3,r:34,dmg:13,reach:58,y:-80,h:70,kb:9,stun:34},
 // 캐릭터별 고유기 (↓ ↓ + 펀치, 기 30)
 flap:{s:6,a:26,r:12,dmg:6,reach:62,y:-60,h:70,kb:4,stun:16},
 tongue:{s:10,a:6,r:20,dmg:9,reach:215,y:-104,h:22,kb:-7,stun:24},
@@ -236,7 +236,7 @@ ultra:{s:4,a:56,r:34,dmg:3,reach:96,y:-90,h:130,kb:0.4,stun:30},
 ultraF:{s:0,a:0,r:0,dmg:16,reach:0,y:0,h:0,kb:5,stun:40}};
 const UNI={chick:'flap',toad:'tongue',bun:'hundred',comic:'gag',square:'headbutt',boss:'quake'};
 const UNAME={flap:'날갯짓 킥',tongue:'혀 채찍',hundred:'백열각',gag:'빵 터지는 개그',headbutt:'모서리 박치기',quake:'지진 결재'};
-const ULT={chick:'천 마리 닭 폭풍',toad:'두꺼비 대왕 강림',bun:'용권 백팔식',comic:'대폭소 빵빵쇼',square:'정육면체 감옥',boss:'전원 해고'};
+const ULT={chick:'천 마리 닭 폭풍',toad:'두꺼비 대왕 강림',bun:'용권 백팔식',comic:'대폭소 빵빵쇼',square:'정육면체 감옥',boss:'오늘 야근'};
 const COST={fireball:10,ballkick:10,flap:30,tongue:30,hundred:30,gag:30,headbutt:30,quake:30};
 let ultraFx=null,pillar=null;
 const shots=[];let superFx=null,comboFx=null;const cam={z:1,L:0,T:0};const CHAIN=['punch','punch','punch','kick','kick','kick'];
@@ -244,7 +244,7 @@ const NET={role:null,idx:-1,fx:[],fxId:0};
 
 // 캐릭터: 머리 모양(head)과 색, 능력치(spd 걷기, jmp 점프, pow 공격력, def 방어력)
 const CH=[
-{name:'닥차니',head:'chick',col:'#f6f1e4',dark:'#cfc4a8',leg:'#f2a227',band:'#e8322c',skin:'#fffaf0',alt:['#c9875a','#8f5a37'],spd:5.2,jmp:17,pow:1.12,def:1,desc:'빠르고 높이 뛰지만 맷집이 약함'},
+{name:'닥차니',head:'chick',col:'#f6f1e4',dark:'#cfc4a8',leg:'#f2a227',band:'#e8322c',skin:'#fffaf0',alt:['#c9875a','#8f5a37'],spd:5.2,jmp:17,pow:1.13,def:1.03,desc:'빠르고 높이 뛰지만 맷집이 약함'},
 {name:'두껍',head:'toad',col:'#6f8a34',dark:'#4c6022',band:'#e9d27c',skin:'#9cb84c',alt:['#8a5f9e','#5e3c6e'],spd:3.5,jmp:13.5,pow:1.12,def:1.12,desc:'느리지만 한 방이 묵직함'},
 {name:'강차',head:'bun',col:'#c8282c',dark:'#86191c',band:'#f2c84b',alt:['#2d3a8c','#1b2458'],spd:5,jmp:15.5,pow:1.1,def:1.02,desc:'쿵푸 사범, 몸놀림이 가벼움'},
 {name:'뽕어니',head:'comic',col:'#ffcf3a',dark:'#c3951a',band:'#e23d6d',alt:['#9adf4a','#5f9a22'],spd:4.3,jmp:15,pow:1.1,def:1.06,desc:'능청맞은 개그맨, 다재다능'},
@@ -252,18 +252,22 @@ const CH=[
 {name:'악덕BOSS',head:'boss',col:'#22242f',dark:'#0e0f16',band:'#d01c2a',skin:'#e6c09a',alt:['#5a1a1f','#300b0f'],spd:3.4,jmp:13,pow:2,def:0.6,size:1.18,ui:'#e0b84a',desc:'힘은 두 배, 맷집은 약한 무시무시한 사장님'}];
 class Fighter{
 setChar(c,alt){this.c=c;this.ci=CH.indexOf(c);this.alt=!!alt;this.name=c.name;this.head=c.head;this.band=c.band;this.skin=c.skin||'#f3d2b3';this.leg=c.leg;[this.col,this.dark]=alt?c.alt:[c.col,c.dark];this.ui=c.ui||this.col}
-reset(x,face){Object.assign(this,{x,y:GROUND,vx:0,vy:0,face,hp:100,shown:100,st:'idle',t:0,atk:null,hit:false,stun:0,flash:0,anim:0,ko:0,su:false,uu:false,inv:0,kd:false,wr:false,mp:this.mp||0,chain:[],qa:null,qt:0,combo:0,comboT:0,win:false,line:null})}
+reset(x,face){Object.assign(this,{x,y:GROUND,vx:0,vy:0,face,hp:100,shown:100,st:'idle',t:0,atk:null,hit:false,stun:0,flash:0,anim:0,ko:0,su:false,uu:false,held:null,heldT:0,inv:0,kd:false,wr:false,mp:this.mp||0,chain:[],qa:null,qt:0,combo:0,comboT:0,win:false,line:null})}
 get canSuper(){return this.hp>0&&this.mp>=100}
 get canUltra(){return this.hp>0&&this.hp<=30&&!this.uu}
 get air(){return this.y<GROUND}
 update(inp,op){
 this.anim++;if(this.flash>0)this.flash--;
 if(this.shown>this.hp)this.shown-=0.5;
+if(this.st==='toss'&&(this.x<=40||this.x>=W-40)&&this.air)this.vx*=-0.3;
 if(this.st==='ko'){this.ko=Math.min(1,this.ko+0.05);this.phys();this.vx*=this.air?1:0.85;return}
+if(this.held){const at=this.held,k=1-this.heldT/28,a=Math.PI*Math.min(1,k*1.25);this.face=-at.face;this.x=at.x+at.face*Math.cos(a)*46;this.y=at.y-20-Math.sin(a)*120*(at.c.size||1)+(k>0.8?(k-0.8)*300:0);this.vx=this.vy=0;
+if(--this.heldT<=0){this.held=null;const dmg=MOVES.throw.dmg*at.c.pow/this.c.def;this.hp-=Math.round(dmg);this.st='toss';this.stun=90;this.vx=at.face*13;this.vy=-12;this.y=Math.min(this.y,GROUND-40);this.kd=true;this.kdA=this.anim;this.flash=8;shake=12;stop=8;sfx('hit',14);burst(this.x,this.y-60,fxOf(at).sc,24,fxOf(at).sh);at.combo=1;at.comboT=0;
+if(this.hp<=0){this.hp=0;this.st='ko';this.stun=0;this.vy=-12;this.vx=at.face*12;stop=30;shake=14;if(mode==='fight')endRound()}}this.anim++;return}
 if(this.inv>0)this.inv--;if(mode==='fight'&&this.mp<100)this.mp=Math.min(100,this.mp+0.04);
 // 다운: 누워 있는 동안 무적, 일어날 때 펀치/킥을 누르고 있었으면 기상 반격
 if(this.st==='down'){this.t--;this.vx*=0.8;if(this.t<14&&(inp.punch||inp.kick))this.wr=true;if(this.t<=0){this.st='idle';this.inv=20;if(this.wr){this.wr=false;this.start('rise');this.inv=14}}this.phys();return}
-if(this.stun>0){this.stun--;this.vx*=0.86;if(this.kd&&!this.air&&this.anim-this.kdA>3){this.kd=false;this.st='down';this.t=40;this.stun=0;this.atk=null;this.wr=false;this.phys();return}if(!this.stun){this.st='idle';this.kd=false}this.phys();return}
+if(this.stun>0){this.stun--;if(!(this.st==='toss'&&this.air))this.vx*=0.86;if(this.kd&&!this.air&&this.anim-this.kdA>3){if(this.st==='toss'){shake=Math.max(shake,10);burst(this.x,GROUND-6,['#c8b8a0','#8a7a66','#fff'],18);this.vx*=0.3}this.kd=false;this.st='down';this.t=40;this.stun=0;this.atk=null;this.wr=false;this.phys();return}if(!this.stun){this.st='idle';this.kd=false}this.phys();return}
 if(this.comboT>0)this.comboT--;
 if(this.atk){this.t++;const m=MOVES[this.atk];
 // 연속기: 펀치 펀치 펀치 킥 킥 킥. 맞힌 뒤 다음 버튼을 누르면 바로 이어진다 (조금 일찍 눌러도 기억해 둔다)
@@ -312,7 +316,7 @@ if(this.atk==='super'){const a=this.x+this.face*30,b2=this.face>0?W+40:-40;retur
 if(this.atk==='spin')return{x:this.x-m.reach,y:this.y+m.y-m.h/2,w:m.reach*2,h:m.h};
 const z=this.c&&this.c.size||1,x1=this.x+this.face*18,x2=this.x+this.face*m.reach*z;
 return{x:Math.min(x1,x2),y:this.y+m.y-m.h/2,w:Math.abs(x2-x1),h:m.h}}
-hurtbox(){if(this.st==='down'||this.inv>0||this.atk==='upper'&&this.t<MOVES.upper.s+6||this.atk==='rise'&&this.t<MOVES.rise.s+6)return{x:-999,y:0,w:0,h:0};const z=this.c&&this.c.size||1;return{x:this.x-22*z,y:this.y-128*z,w:44*z,h:128*z}}
+hurtbox(){if(this.held||this.st==='held'||this.st==='down'||this.inv>0||this.atk==='upper'&&this.t<MOVES.upper.s+6||this.atk==='rise'&&this.t<MOVES.rise.s+6)return{x:-999,y:0,w:0,h:0};const z=this.c&&this.c.size||1;return{x:this.x-22*z,y:this.y-128*z,w:44*z,h:128*z}}
 }
 const P=[new Fighter(),new Fighter()];P[0].setChar(CH[0]);P[1].setChar(CH[1]);
 const over=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
@@ -589,7 +593,7 @@ const fight=mode==='fight';
 const host=NET.role==='host';const i0=fight?(host?human(0,MAPALL):human(0)):idle,i1=fight?(host?guestInput():vsCpu?cpu(P[1],P[0]):human(1)):idle;
 P[0].update(i0,P[1]);P[1].update(i1,P[0]);
 // 겹치지 않게 밀어내기
-const [a,b]=P,dx=b.x-a.x;if(Math.abs(dx)<44&&Math.abs(a.y-b.y)<100){const push=(44-Math.abs(dx))/2*(Math.sign(dx)||1);a.x-=push;b.x+=push;a.x=Math.max(40,Math.min(W-40,a.x));b.x=Math.max(40,Math.min(W-40,b.x))}
+const [a,b]=P,dx=b.x-a.x;if(!a.held&&!b.held&&Math.abs(dx)<44&&Math.abs(a.y-b.y)<100){const push=(44-Math.abs(dx))/2*(Math.sign(dx)||1);a.x-=push;b.x+=push;a.x=Math.max(40,Math.min(W-40,a.x));b.x=Math.max(40,Math.min(W-40,b.x))}
 frame++;
 if(fight)for(let i=0;i<2;i++){const at=P[i],df=P[1-i],hb=at.hitbox();
 if(hb&&df.st!=='ko'&&!(at.atk==='throw'&&(df.air||df.st==='hit'))&&over(hb,df.hurtbox())){at.hit=true;const m=MOVES[at.atk];hitWith(at,at.atk,df,at.x+at.face*m.reach*0.85,at.y+m.y)}}
@@ -602,7 +606,8 @@ if(mode==='intro'){if(--msgT<=0)mode='fight'}
 else if(fight){if(++tick%60===0&&--timer<=0){timer=0;endRound()}}
 else if(mode==='roundEnd'){if(--msgT<=0){if(wins[0]>=2||wins[1]>=2||round>=5){mode='over';record()}else{round++;startRound()}}}
 for(const k in pressed)delete pressed[k]}
-function hitWith(at,atk,df,sx,sy){const m=MOVES[atk],face=atk==='fireball'||atk==='ballkick'?Math.sign(df.x-at.x)||at.face:at.face,dmg=m.dmg*(atk==='ultra'||atk==='ultraF'?Math.min(1.3,at.c.pow):at.c.pow)/df.c.def*(at.chain&&at.chain.length===6&&atk==='kick'?(at.auto?1.4:2):1)*(at.auto?0.7:1),fin=at.chain&&at.chain.length===6&&atk==='kick',chained=at.chain&&at.chain.length>1&&(atk==='punch'||atk==='kick');
+function hitWith(at,atk,df,sx,sy){if(atk==='throw'){df.held=at;df.heldT=28;df.st='held';df.atk=null;df.stun=0;df.chain=[];at.mp=Math.min(100,(at.mp||0)+8);df.flash=6;burst(sx,sy,'#fff',8);stop=6;shake=4;return}
+const m=MOVES[atk],face=atk==='fireball'||atk==='ballkick'?Math.sign(df.x-at.x)||at.face:at.face,dmg=m.dmg*(atk==='ultra'||atk==='ultraF'?Math.min(1.3,at.c.pow):at.c.pow)/df.c.def*(at.chain&&at.chain.length===6&&atk==='kick'?(at.auto?1.4:2):1)*(at.auto?0.7:1),fin=at.chain&&at.chain.length===6&&atk==='kick',chained=at.chain&&at.chain.length>1&&(atk==='punch'||atk==='kick');
 const blocked=atk!=='throw'&&atk!=='ultra'&&atk!=='ultraF'&&df.st==='guard'&&df.face===-face;
 if(at.mp!==undefined&&atk!=='super'&&atk!=='ultra'&&atk!=='ultraF')at.mp=Math.min(100,at.mp+(blocked?3:8));df.mp=Math.min(100,(df.mp||0)+(blocked?2:6));
 if(atk==='ultra')at.uh=(at.uh||0)+1;
@@ -693,7 +698,7 @@ ba:[[-4,-78+b],[10,-88+b]],fa:[[18,-80+b],[26,-96+b]]};
 if(f.st==='walk'){const s=Math.sin(f.anim*0.25)*12;p.bk=[[-6-s*0.4,-30],[-10-s,0]];p.fk=[[8+s*0.4,-30],[12+s,0]]}
 if(f.air&&f.st!=='ko'&&f.st!=='hit'){p.bk=[[-8,-38],[-16,-20]];p.fk=[[16,-46],[8,-24]]}
 if(f.st==='guard'){p.hip=[0,-52];p.sh=[0,-92];p.hd=[2,-110];p.fa=[[16,-84],[20,-108]];p.ba=[[12,-78],[18,-94]];p.bk=[[-12,-26],[-16,0]];p.fk=[[14,-26],[16,0]]}
-if(f.st==='hit'){p.sh=[-10,-94];p.hd=[-14,-110];p.fa=[[-4,-76],[6,-62]];p.ba=[[-22,-84],[-30,-70]]}
+if(f.st==='hit'||f.st==='held'||f.st==='toss'){p.sh=[-10,-94];p.hd=[-14,-110];p.fa=[[-4,-76],[6,-62]];p.ba=[[-22,-84],[-30,-70]]}
 const ph=f.phase();
 if(f.atk==='punch'){const e=ph==='s'?0:ph==='a'?1:1-(f.t-MOVES.punch.s-MOVES.punch.a)/MOVES.punch.r;
 p.sh=[4+8*e,-98];p.hd=[7+8*e,-117];p.fa=[[18+14*e,-90-6*e],[ph==='s'?2:26+36*e,-96-4*e]];p.ba=[[0,-80],[14,-92]]}
@@ -765,7 +770,7 @@ function drawF(f){
 ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(f.x,GROUND+2,Math.max(1,30*(1-(GROUND-f.y)/400)),7,0,0,7);ctx.fill();
 if(f.head==='boss'&&!f.ko){const pu=0.5+Math.sin(f.anim*0.12)*0.15,g=ctx.createRadialGradient(f.x,f.y-80,10,f.x,f.y-80,110);g.addColorStop(0,'rgba(200,0,20,'+(0.32*pu)+')');g.addColorStop(1,'rgba(80,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y-80,110,0,7);ctx.fill();
 ctx.strokeStyle='rgba(255,40,40,'+(0.25*pu)+')';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<4;i++){const ox=f.x-36+i*24,oy=f.y-(((f.anim*1.6+i*37)%130));ctx.moveTo(ox,oy);ctx.quadraticCurveTo(ox+8,oy-10,ox,oy-22)}ctx.stroke()}
-ctx.translate(f.x,f.y);const spin=f.atk==='spin'&&f.phase()==='a';ctx.scale(f.face*(spin?Math.cos((f.t-MOVES.spin.s)*0.55):1),1);if(f.c&&f.c.size)ctx.scale(f.c.size,f.c.size);if(f.ko)ctx.rotate(-Math.PI/2*f.ko);else if(f.st==='down')ctx.rotate(-Math.PI/2*Math.min(1,f.t/8));if(f.inv>0&&(f.anim>>1)%2)ctx.globalAlpha=0.55;
+ctx.translate(f.x,f.y);const spin=f.atk==='spin'&&f.phase()==='a';ctx.scale(f.face*(spin?Math.cos((f.t-MOVES.spin.s)*0.55):1),1);if(f.c&&f.c.size)ctx.scale(f.c.size,f.c.size);if(f.ko)ctx.rotate(-Math.PI/2*f.ko);else if(f.st==='held')ctx.rotate(-Math.PI/2);else if(f.st==='toss')ctx.rotate(-f.anim*0.35);else if(f.st==='down')ctx.rotate(-Math.PI/2*Math.min(1,f.t/8));if(f.inv>0&&(f.anim>>1)%2)ctx.globalAlpha=0.55;
 const p=pose(f),hot=f.flash>0&&f.flash%2;const C=hot?'#fff':f.col,D=hot?'#ddd':f.dark;
 ctx.lineCap=ctx.lineJoin='round';
 limb(p.hip,p.bk,f.leg?(hot?'#fff':f.leg):D,f.head==='chick'?8:12);limb(p.sh,p.ba,D,10);
