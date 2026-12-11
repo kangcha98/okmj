@@ -526,7 +526,29 @@ function openSelect(c){vsCpu=c;ARC=null;TAG=null;pal[0]=pal[1]=0;ports.forEach(f
 function renderSel(){document.getElementById('selT').textContent=NET.role?(NET.mySel>=0?'상대가 고르는 중…':'내 캐릭터 선택 ('+(NET.idx+1)+'P)'):ARC?'아케이드: 내 캐릭터 선택':TAG?'태그: '+(TAG.picks.length+1)+'번째 캐릭터 선택':picker===0?'1P 캐릭터 선택':vsCpu?'CPU 상대 선택':'2P 캐릭터 선택';
 const c=CH[cur];document.getElementById('selD').textContent=c.name+': '+c.desc;diffBtn.textContent='CPU: '+DIFF[diff];palBtn.textContent='색상: '+PALS[pal[picker]||0];palBtn.style.display=!NET.role&&(SAVE.un.gold||SAVE.un.shadow)?'':'none';diffBtn.style.display=vsCpu&&!NET.role&&!ARC?'':'none';
 cards.forEach((b,i)=>{const r=recOf(CH[i]);b.querySelector('.rec').textContent=r[0]+'승 '+r[1]+'패';b.classList.toggle('cur',i===cur);b.classList.toggle('c1',!NET.role&&picker===1&&i===pick[0]&&i!==cur)})}
-function choose(i){if(NET.role){if(NET.spect)return;NET.mySel=i;cur=i;NET.room.presence({sel:i}).catch(()=>{});renderSel();onRoomPeers();return}
+// 캐릭터를 고르면 클로즈업 연출을 보여 준 뒤 다음 단계로 간다
+const pk=document.createElement('canvas');pk.width=W;pk.height=H;pk.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:7;display:none;cursor:pointer';document.querySelector('.stage').appendChild(pk);const pkc=pk.getContext('2d');let PK=null;
+const SIG={chick:'flap',toad:'tongue',bun:'hundred',comic:'gag',square:'headbutt',boss:'quake',bride:'heal',ninja:'tongue',mecha:'parry'};
+function pkEnd(){if(!PK)return;const d=PK.done;PK=null;pk.style.display='none';if(d)d()}
+pk.addEventListener('pointerdown',e=>{e.preventDefault();if(PK&&PK.t>12)pkEnd()});
+function pickFx(i,who,done){if(PK)pkEnd();const f=new Fighter();f.setChar(CH[i],false,pal[who]||0);f.reset(0,1);PK={f,who,t:0,t0:performance.now(),done,parts:[],said:0};pk.style.display='block';requestAnimationFrame(pkLoop)}
+function pkLoop(now){if(!PK)return;const S=PK,f=S.f,F=fxOf(f),t=S.t=(now-S.t0)/16.67,T=84;if(t>=T){pkEnd();return}
+const main=ctx;ctx=pkc;ctx.save();ctx.setTransform(1,0,0,1,0,0);
+ctx.fillStyle='#0b0f1e';ctx.fillRect(0,0,W,H);const sl=Math.min(1,t/10),fo=Math.min(1,(T-t)/10);ctx.globalAlpha=fo;
+for(let k=0;k<24;k++){ctx.strokeStyle=k%3?F.beam[0]:'#fff';ctx.globalAlpha=fo*.28;ctx.lineWidth=2+k%4;const yy=(k*47+t*26)%(H+160)-80;ctx.beginPath();ctx.moveTo(0,yy+140);ctx.lineTo(W,yy-60);ctx.stroke()}
+ctx.globalAlpha=fo;ctx.fillStyle=F.beam[0];ctx.beginPath();ctx.moveTo(-40,H*0.2);ctx.lineTo(W*sl+40,H*0.06);ctx.lineTo(W*sl+40,H*0.78);ctx.lineTo(-40,H*0.92);ctx.fill();ctx.fillStyle=F.beam[1];ctx.fillRect(0,H*0.82,W*sl,6);
+if(Math.random()<.5)S.parts.push({x:W*(0.05+Math.random()*0.9),y:H+20,vy:-(2+Math.random()*3),vx:(Math.random()-.5)*1.5,a:Math.random()*6,big:Math.random()<.25});
+for(const q of S.parts){q.x+=q.vx;q.y+=q.vy;q.a+=.1;if(q.big){ctx.save();ctx.globalAlpha=fo*.85;drawShot({o:f,x:q.x,y:q.y,vx:1,vy:0,a:q.a*10});ctx.restore()}else shape(F.sh,q.x,q.y,q.a,one(F.sc),1.6)}
+const z=3.1/(f.c.size||1),a=SIG[f.head];f.anim=t|0;if(t>20&&t<58&&a&&MOVES[a]){f.atk=a;f.t=MOVES[a].s+Math.min(MOVES[a].a-1,(t-20)/3|0)}else{f.atk=null;f.t=0}
+f.win=t>=58;const om=mode;if(t>=58)mode='over';ctx.save();ctx.translate(W*0.27-(1-sl)*420,H*0.9);ctx.scale(z,z);f.x=0;f.y=0;drawF(f);ctx.restore();mode=om;
+const tx=W*0.66+(1-sl)*300;text(S.who?'2P':'1P',tx,82,30,S.who?'#2ec4b6':'#ff8a3d');text(f.name,tx,170,Math.min(84,30+t*5),'#fff');
+ctx.font='18px '+FONT;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(f.c.desc||'',tx,208);
+const st=[['속도',f.c.spd/5.4],['점프',f.c.jmp/17],['힘',(f.c.pow-0.9)/1.1],['맷집',(f.c.def-0.55)/0.6]];st.forEach(([n,v],k)=>{const y=246+k*30,w=Math.max(0.08,Math.min(1,v))*220*Math.min(1,Math.max(0,(t-10-k*3)/12));text(n,tx-130,y+12,18,'#fff','right');ctx.fillStyle='#0b0f1e';ctx.fillRect(tx-118,y,220,14);ctx.fillStyle=F.beam[1];ctx.fillRect(tx-118,y,w,14)});
+const L=LINES[f.head];if(L&&t>30){if(!S.said){S.said=1;speak(f,'intro')}ctx.font='20px '+FONT;const ln=L.intro,wd=ctx.measureText(ln).width+30,bx=tx,by=400;ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(bx-wd/2,by-22,wd,40,14);ctx.fill();ctx.beginPath();ctx.moveTo(bx-wd/2+20,by+16);ctx.lineTo(bx-wd/2+4,by+34);ctx.lineTo(bx-wd/2+40,by+16);ctx.fill();ctx.fillStyle=INK;ctx.textAlign='center';ctx.fillText(ln.slice(0,Math.ceil((t-30)*1.4)),bx,by+6)}
+if(t<6){ctx.globalAlpha=1-t/6;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H)}
+ctx.restore();ctx=main;requestAnimationFrame(pkLoop)}
+function choose(i){if(window.NOPK)return choose0(i);if(PK)return;const who=NET.role?NET.idx:picker;if(NET.role){if(NET.spect)return;pickFx(i,who,null);return choose0(i)}pickFx(i,who,()=>choose0(i))}
+function choose0(i){if(NET.role){if(NET.spect)return;NET.mySel=i;cur=i;NET.room.presence({sel:i}).catch(()=>{});renderSel();onRoomPeers();return}
 pick[picker]=i;if(TAG&&!TAG.team){TAG.picks.push(i);if(TAG.picks.length<2){renderSel();return}const rest=CH.map((c,k)=>k).filter(k=>!TAG.picks.includes(k)).sort(()=>Math.random()-.5);
 TAG.team=[{ci:TAG.picks.slice()},{ci:rest.slice(0,2)}];sel.classList.add('hide');startMatch(true);return}
 if(ARC&&picker===0){const boss=CH.findIndex(c=>c.head==='boss'),o=CH.map((c,k)=>k).filter(k=>k!==i&&k!==boss).sort(()=>Math.random()-.5);ARC={me:i,list:[...o.slice(0,2),'B',...o.slice(2,5),boss],i:0};arcadeFight();return}
